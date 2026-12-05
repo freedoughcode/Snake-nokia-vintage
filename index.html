@@ -71,7 +71,7 @@
       <button>*</button><button>0</button><button data-act="sound">#</button>
     </div>
   </div>
-  <div class="hint">PIJLTJES / WASD = BESTUREN &nbsp; ENTER OF SPATIE = START / PAUZE &nbsp; # OF M = GELUID AAN/UIT<br>OP MOBIEL: SWIPE OVER HET SCHERM</div>
+  <div class="hint">PIJLTJES = BESTUREN &nbsp; OK = START / PAUZE &nbsp; # OF M = GELUID AAN/UIT<br>OP MOBIEL: SWIPE OVER HET SCHERM</div>
 
 <script>
 (function () {
@@ -311,7 +311,7 @@
       text('GAME OVER', W / 2, 82, 12);
       text('SCORE ' + score, W / 2, 102, 9);
       if (score >= high && score > 0) text('NIEUW RECORD!', W / 2, 118, 8);
-      if (Math.floor(blinkT / 400) % 2 === 0) text('ENTER = OPNIEUW', W / 2, 160, 8);
+      if (Math.floor(blinkT / 400) % 2 === 0) text('OK= OPNIEUW', W / 2, 160, 8);
     }
   }
 
