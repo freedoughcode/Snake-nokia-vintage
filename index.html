@@ -3,453 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Snake — Nokia 3310</title>
+<title>Mini Arcade</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; }
   body {
-    background:radial-gradient(1200px 800px at 50% 20%, #23262f, #101218 70%);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    font-family:"Press Start 2P", monospace; color:#8b93a7;
-    min-height:100vh; padding:24px 12px; overflow-x:hidden; touch-action:manipulation;
+    background:radial-gradient(900px 620px at 50% 0%, #2a3448, #0f1420 75%);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:34px; padding:32px 16px;
+    font-family:"Press Start 2P", monospace; color:#cfd6e4;
   }
-  .phone {
-    width:322px; padding:26px 22px 30px;
-    background:linear-gradient(160deg, #3d4d80 0%, #2b3860 45%, #1d2745 100%);
-    border-radius:42px 42px 58px 58px;
-    box-shadow: inset 0 2px 3px rgba(255,255,255,.25), inset 0 -6px 12px rgba(0,0,0,.5),
-                0 24px 50px rgba(0,0,0,.65), 0 4px 10px rgba(0,0,0,.5);
-    position:relative; user-select:none;
+  h1 { font-size:18px; letter-spacing:3px; color:#f2e9d8; text-shadow:0 4px 0 rgba(0,0,0,.55); text-align:center; }
+  .sub { font-size:8px; color:#7c86a0; margin-top:-18px; text-align:center; letter-spacing:1px; }
+  .tiles { display:flex; gap:24px; flex-wrap:wrap; justify-content:center; }
+  .tile {
+    width:236px; padding:24px 16px 20px; border-radius:14px; text-decoration:none; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:14px;
+    transition:transform .12s ease;
   }
-  .speaker {
-    width:74px; height:8px; margin:0 auto 14px; border-radius:6px;
-    background:repeating-linear-gradient(90deg, #141b30 0 4px, transparent 4px 9px);
-    box-shadow: inset 0 1px 2px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.12);
+  .tile:hover { transform:translateY(-5px); }
+  .tile:active { transform:translateY(-1px); }
+  .tile.snake {
+    background:#9ead86; color:#20281c;
+    box-shadow:inset 0 0 0 4px #20281c, inset 0 0 26px rgba(32,40,28,.35), 0 16px 32px rgba(0,0,0,.6);
   }
-  .brand { text-align:center; font-size:11px; letter-spacing:4px; color:#c6cfe6; margin-bottom:14px; text-shadow:0 -1px 0 rgba(0,0,0,.7); }
-  .bezel {
-    background:#0c110c; border-radius:10px; padding:10px;
-    box-shadow: inset 0 3px 8px rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.15);
+  .tile.snake h2 { color:#20281c; }
+  .tile.snake p { color:#3a4535; }
+  .tile.tetris {
+    background:linear-gradient(#143350, #0e2a42); color:#eaf6ff;
+    box-shadow:inset 0 0 0 4px #7fc4e0, 0 16px 32px rgba(0,0,0,.6);
   }
-  .screen-wrap { position:relative; border-radius:3px; overflow:hidden; }
-  canvas { display:block; width:100%; height:auto; background:#9ead86; }
-  .screen-wrap::after {
-    content:""; position:absolute; inset:0; pointer-events:none;
-    background:linear-gradient(115deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.05) 22%, transparent 40%);
-  }
-  .nav { display:flex; justify-content:center; margin:18px 0 14px; }
-  .nav button {
-    width:104px; height:26px; border:none; border-radius:14px; cursor:pointer;
-    background:linear-gradient(#55679c, #33406b); color:#cdd6ec;
-    font-family:inherit; font-size:9px; box-shadow:0 3px 0 #141c33, inset 0 1px 0 rgba(255,255,255,.25);
-  }
-  .nav button:active { transform:translateY(2px); box-shadow:0 1px 0 #141c33; }
-  .keypad { display:grid; grid-template-columns:repeat(3, 1fr); gap:9px 12px; }
-  .keypad button {
-    height:34px; border:none; border-radius:10px; cursor:pointer;
-    font-family:inherit; font-size:12px; color:#dfe6f7;
-    background:linear-gradient(#4a5b8f, #2c3862);
-    box-shadow:0 3px 0 #141c33, inset 0 1px 0 rgba(255,255,255,.22);
-  }
-  .keypad button:active { transform:translateY(2px); box-shadow:0 1px 0 #141c33; }
-  .keypad button[data-act] { color:#ffe9a8; }
-  .hint { margin-top:26px; font-size:8px; line-height:2; text-align:center; max-width:340px; color:#6d7590; }
+  .tile.tetris h2 { color:#eaf6ff; }
+  .tile.tetris p { color:#9ec4da; }
+  .tile h2 { font-size:14px; letter-spacing:1px; }
+  .tile p { font-size:8px; line-height:1.9; }
+  .key { font-size:8px; padding:7px 12px; border-radius:6px; margin-top:4px; }
+  .snake .key { background:#20281c; color:#9ead86; }
+  .tetris .key { background:#7fc4e0; color:#0e2a42; }
+  .hint { font-size:8px; color:#5d677f; text-align:center; line-height:2; }
 </style>
 </head>
 <body>
-  <div class="phone">
-    <div class="speaker"></div>
-    <div class="brand">VINTAGE</div>
-    <div class="bezel"><div class="screen-wrap"><canvas id="screen" width="280" height="196"></canvas></div></div>
-    <div class="nav"><button data-act="ok" id="okBtn">&mdash;</button></div>
-    <div class="keypad">
-      <button>1</button><button data-act="up">&#9650;</button><button>3</button>
-      <button data-act="left">&#9664;</button><button data-act="ok">OK</button><button data-act="right">&#9654;</button>
-      <button>7</button><button data-act="down">&#9660;</button><button>9</button>
-      <button>*</button><button>0</button><button data-act="sound">#</button>
-    </div>
+  <h1>MINI ARCADE</h1>
+  <div class="sub">KIES JE SPEL &mdash; 1 OF 2</div>
+  <div class="tiles">
+    <a class="tile snake" href="snake.html">
+      <svg width="128" height="40" viewBox="0 0 128 40" aria-hidden="true">
+        <rect x="4" y="16" width="12" height="12" fill="#20281c"/>
+        <rect x="16" y="16" width="12" height="12" fill="#20281c"/>
+        <rect x="28" y="16" width="12" height="12" fill="#20281c"/>
+        <rect x="40" y="16" width="12" height="12" fill="#20281c"/>
+        <rect x="52" y="4" width="12" height="12" fill="#20281c"/>
+        <rect x="52" y="16" width="12" height="12" fill="#20281c"/>
+        <rect x="104" y="17" width="10" height="10" fill="#8a2f2a"/>
+      </svg>
+      <h2>SNAKE</h2>
+      <p>ZOALS OP JE EERSTE<br>NOKIA 3310</p>
+      <span class="key">DRUK 1</span>
+    </a>
+    <a class="tile tetris" href="boten-tetris.html">
+      <svg width="128" height="44" viewBox="0 0 128 44" aria-hidden="true">
+        <g transform="translate(10,2)">
+          <rect x="17" y="0" width="2" height="18" fill="#5a4232"/>
+          <path d="M20 2 L20 16 L33 16 Z" fill="#f4f1ea"/>
+          <path d="M15 5 L15 16 L6 16 Z" fill="#f4f1ea"/>
+          <path d="M2 20 h34 l-8 9 h-18 z" fill="#c9503f"/>
+        </g>
+        <g transform="translate(70,8)">
+          <rect x="15" y="0" width="2" height="15" fill="#5a4232"/>
+          <path d="M18 2 L18 13 L29 13 Z" fill="#f4f1ea"/>
+          <path d="M13 4 L13 13 L5 13 Z" fill="#f4f1ea"/>
+          <path d="M2 16 h28 l-7 9 h-14 z" fill="#3f9ec6"/>
+        </g>
+      </svg>
+      <h2>BOTEN-TETRIS</h2>
+      <p>ZEILBOTEN IN<br>DE LOODS</p>
+      <span class="key">DRUK 2</span>
+    </a>
   </div>
-  <div class="hint">PIJLTJES = BESTUREN &nbsp; OK = START / PAUZE &nbsp; # OF M = GELUID AAN/UIT<br>OP MOBIEL: SWIPE OVER HET SCHERM</div>
+  <div class="hint">TOETSENBORD: 1 = SNAKE &nbsp; 2 = BOTEN-TETRIS &nbsp; | &nbsp; MOBIEL: TIK OP EEN TEGEL</div>
 
 <script>
-(function () {
-  'use strict';
-
-  var canvas = document.getElementById('screen');
-  var ctx = canvas.getContext('2d');
-  var W = canvas.width, H = canvas.height;
-  var COLS = 28, ROWS = 18, CELL = 10, TOP = 16;
-  var BG = '#9ead86', FG = '#20281c';
-
-  var state = 'title'; // title | playing | paused | dying | over
-  var snake, dir, dirQueue, food, bonus, bonusTimer;
-  var score, high, foodsEaten, stepMs, acc, dieTimer, blinkT = 0;
-
-  high = +(localStorage.getItem('nokiaSnakeHigh') || 0);
-
-  function rnd(n) { return Math.floor(Math.random() * n); }
-
-  function occupied(x, y) {
-    if (food && food.x === x && food.y === y) return true;
-    if (bonus && bonus.x === x && bonus.y === y) return true;
-    for (var i = 0; i < snake.length; i++) {
-      if (snake[i].x === x && snake[i].y === y) return true;
-    }
-    return false;
+document.addEventListener('keydown', function (e) {
+  if (e.code === 'Digit1' || e.code === 'Numpad1' || e.code === 'Enter' || e.code === 'Space') {
+    location.href = 'snake.html';
+  } else if (e.code === 'Digit2' || e.code === 'Numpad2') {
+    location.href = 'boten-tetris.html';
   }
-
-  function freeCell() {
-    var p;
-    do { p = { x: rnd(COLS), y: rnd(ROWS) }; } while (occupied(p.x, p.y));
-    return p;
-  }
-
-  function reset() {
-    var cy = Math.floor(ROWS / 2);
-    snake = [{ x: 8, y: cy }, { x: 7, y: cy }, { x: 6, y: cy }, { x: 5, y: cy }];
-    dir = { x: 1, y: 0 };
-    dirQueue = [];
-    food = null; bonus = null; bonusTimer = 0;
-    score = 0; foodsEaten = 0; stepMs = 150; acc = 0;
-    food = freeCell();
-  }
-
-  function startGame() {
-    reset();
-    state = 'playing';
-    sound.start();
-  }
-
-  function die() {
-    state = 'dying';
-    dieTimer = 1200;
-    sound.die();
-  }
-
-  function step() {
-    if (dirQueue.length) {
-      var nd = dirQueue.shift();
-      if (!(nd.x === -dir.x && nd.y === -dir.y)) dir = nd;
-    }
-    var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-
-    if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) { die(); return; }
-
-    var eats = head.x === food.x && head.y === food.y;
-    var limit = snake.length - (eats ? 0 : 1);
-    for (var i = 0; i < limit; i++) {
-      if (snake[i].x === head.x && snake[i].y === head.y) { die(); return; }
-    }
-
-    snake.unshift(head);
-
-    if (bonus && head.x === bonus.x && head.y === bonus.y) {
-      score += 50;
-      bonus = null;
-      sound.bonus();
-    }
-
-    if (eats) {
-      score += 10;
-      foodsEaten++;
-      stepMs = Math.max(65, 150 - foodsEaten * 2);
-      food = freeCell();
-      if (!bonus && foodsEaten % 5 === 0) {
-        bonus = freeCell();
-        bonusTimer = 6000;
-        sound.bonusAppear();
-      } else {
-        sound.eat();
-      }
-    } else {
-      snake.pop();
-    }
-  }
-
-  function update(dt) {
-    blinkT += dt;
-    if (state === 'playing') {
-      acc += dt;
-      if (bonus) {
-        bonusTimer -= dt;
-        if (bonusTimer <= 0) bonus = null;
-      }
-      while (state === 'playing' && acc >= stepMs) {
-        acc -= stepMs;
-        step();
-      }
-    } else if (state === 'dying') {
-      dieTimer -= dt;
-      if (dieTimer <= 0) {
-        state = 'over';
-        if (score > high) {
-          high = score;
-          localStorage.setItem('nokiaSnakeHigh', String(high));
-        }
-      }
-    }
-  }
-
-  function px(x, y, w, h) { ctx.fillRect(x, y, w, h); }
-
-  function cellRect(x, y) {
-    px(x * CELL + 1, TOP + y * CELL + 1, CELL - 2, CELL - 2);
-  }
-
-  function text(str, x, y, size, align) {
-    ctx.font = (size || 10) + 'px "Press Start 2P", monospace';
-    ctx.textAlign = align || 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(str, x, y);
-  }
-
-  function drawSnake() {
-    ctx.fillStyle = FG;
-    for (var i = snake.length - 1; i >= 0; i--) cellRect(snake[i].x, snake[i].y);
-    var h = snake[0];
-    var hx = h.x * CELL, hy = TOP + h.y * CELL;
-    ctx.fillStyle = BG;
-    var ex = 0, ey = 0;
-    if (dir.x === 1) { ex = 5; ey = 3; }
-    else if (dir.x === -1) { ex = 1; ey = 3; }
-    else if (dir.y === 1) { ex = 3; ey = 5; }
-    else { ex = 3; ey = 1; }
-    if (dir.x !== 0) {
-      px(hx + ex, hy + ey, 2, 2);
-      px(hx + ex, hy + ey + 4, 2, 2);
-    } else {
-      px(hx + ey, hy + ex, 2, 2);
-      px(hx + ey + 4, hy + ex, 2, 2);
-    }
-  }
-
-  function drawFood() {
-    if (Math.floor(blinkT / 250) % 2 === 0) {
-      ctx.fillStyle = FG;
-      var fx = food.x * CELL + 2, fy = TOP + food.y * CELL + 2;
-      px(fx, fy, 6, 6);
-      ctx.fillStyle = BG;
-      px(fx + 2, fy + 2, 2, 2);
-    }
-  }
-
-  function drawBonus() {
-    if (Math.floor(blinkT / 120) % 2 === 0) {
-      ctx.fillStyle = FG;
-      var bx = bonus.x * CELL + 1, by = TOP + bonus.y * CELL + 1;
-      px(bx + 1, by, 2, 2);
-      px(bx + 5, by, 2, 2);
-      px(bx, by + 3, 8, 2);
-      px(bx + 2, by + 6, 2, 2);
-      px(bx + 6, by + 6, 2, 2);
-    }
-  }
-
-  function drawHUD() {
-    ctx.fillStyle = FG;
-    px(0, TOP - 2, W, 1);
-    ctx.fillStyle = FG;
-    text(String(score), 4, 8, 9, 'left');
-    text('HI ' + high, W - 4, 8, 9, 'right');
-    if (sound.muted) {
-      px(W - 12, H - 8, 8, 6);
-      ctx.fillStyle = BG;
-      ctx.strokeStyle = FG;
-      ctx.beginPath();
-      ctx.moveTo(W - 13, H - 1);
-      ctx.lineTo(W - 3, H - 10);
-      ctx.stroke();
-    }
-  }
-
-  function drawField() {
-    ctx.strokeStyle = FG;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(0.5, TOP + 0.5, COLS * CELL - 1, ROWS * CELL - 1);
-  }
-
-  function draw() {
-    ctx.fillStyle = BG;
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = FG;
-
-    if (state === 'title') {
-      text('SNAKE', W / 2, 44, 30);
-      for (var i = 0; i < 10; i++) cellRect(9 + i, 6);
-      text('HOOGSTE SCORE ' + high, W / 2, 96, 9);
-      if (Math.floor(blinkT / 400) % 2 === 0) text('DRUK OP OK', W / 2, 130, 10);
-      text('PIJLTJES', W / 2, 160, 7);
-      text('# = GELUID', W / 2, 176, 7);
-      return;
-    }
-
-    drawHUD();
-    drawField();
-
-    if (state === 'playing' || state === 'paused' ||
-       (state === 'dying' && Math.floor((1200 - dieTimer) / 150) % 2 === 0)) {
-      drawSnake();
-    }
-    if (state === 'playing' && Math.floor(blinkT / 250) % 2 === 0) drawFood();
-    if (state === 'playing' && bonus) drawBonus();
-
-    if (state === 'paused') {
-      ctx.fillStyle = BG;
-      ctx.fillRect(70, 80, 140, 36);
-      ctx.fillStyle = FG;
-      ctx.strokeRect(70.5, 80.5, 139, 35);
-      text('PAUZE', W / 2, 98, 10);
-    }
-
-    if (state === 'over') {
-      ctx.fillStyle = BG;
-      ctx.fillRect(40, 66, 200, 72);
-      ctx.fillStyle = FG;
-      ctx.strokeRect(40.5, 66.5, 199, 71);
-      text('GAME OVER', W / 2, 82, 12);
-      text('SCORE ' + score, W / 2, 102, 9);
-      if (score >= high && score > 0) text('NIEUW RECORD!', W / 2, 118, 8);
-      if (Math.floor(blinkT / 400) % 2 === 0) text('OK= OPNIEUW', W / 2, 160, 8);
-    }
-  }
-
-  var sound = (function () {
-    var ac = null, muted = false;
-    function ensure() {
-      if (!ac) {
-        try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; }
-      }
-      if (!ac) return;
-      if (ac.state === 'suspended') {
-        try { var p = ac.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
-        try {
-          var b = ac.createBuffer(1, 1, 22050);
-          var s = ac.createBufferSource();
-          s.buffer = b;
-          s.connect(ac.destination);
-          s.start(0);
-        } catch (e) {}
-      }
-    }
-    function beep(freq, dur, delay) {
-      if (muted || !ac) return;
-      var t = ac.currentTime + (delay || 0);
-      var o = ac.createOscillator(), g = ac.createGain();
-      o.type = 'square';
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.15, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(ac.destination);
-      o.start(t); o.stop(t + dur + 0.02);
-    }
-    return {
-      ensure: ensure,
-      toggle: function () { muted = !muted; return muted; },
-      get muted() { return muted; },
-      eat: function () { beep(740, 0.06); beep(1180, 0.08, 0.06); },
-      bonus: function () { beep(880, 0.05); beep(1100, 0.05, 0.05); beep(1320, 0.1, 0.1); },
-      bonusAppear: function () { beep(1320, 0.05); beep(1760, 0.07, 0.06); },
-      die: function () { beep(520, 0.12); beep(392, 0.12, 0.12); beep(262, 0.28, 0.24); },
-      start: function () { beep(660, 0.07); beep(990, 0.1, 0.08); }
-    };
-  })();
-
-  function queueDir(vx, vy) {
-    if (state !== 'playing') return;
-    var last = dirQueue.length ? dirQueue[dirQueue.length - 1] : dir;
-    if ((vx === -last.x && vy === -last.y) || (vx === last.x && vy === last.y)) return;
-    if (dirQueue.length < 3) dirQueue.push({ x: vx, y: vy });
-  }
-
-  function primaryAction() {
-    if (state === 'title' || state === 'over') startGame();
-    else if (state === 'playing') state = 'paused';
-    else if (state === 'paused') state = 'playing';
-  }
-
-  var DIRS = {
-    ArrowUp: [0, -1], KeyW: [0, -1],
-    ArrowDown: [0, 1], KeyS: [0, 1],
-    ArrowLeft: [-1, 0], KeyA: [-1, 0],
-    ArrowRight: [1, 0], KeyD: [1, 0]
-  };
-
-  document.addEventListener('keydown', function (e) {
-    sound.ensure();
-    if (DIRS[e.code]) {
-      e.preventDefault();
-      if (state === 'title' || state === 'over') { startGame(); return; }
-      if (state === 'paused') state = 'playing';
-      queueDir(DIRS[e.code][0], DIRS[e.code][1]);
-    } else if (e.code === 'Enter' || e.code === 'Space') {
-      e.preventDefault();
-      primaryAction();
-    } else if (e.code === 'KeyP') {
-      if (state === 'playing') state = 'paused';
-      else if (state === 'paused') state = 'playing';
-    } else if (e.code === 'KeyM') {
-      var m = sound.toggle();
-      if (!m) sound.eat();
-    }
-  });
-
-  document.querySelectorAll('[data-act]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      sound.ensure();
-      var act = btn.getAttribute('data-act');
-      if (act === 'sound') { var m = sound.toggle(); if (!m) sound.eat(); return; }
-      if (act === 'ok') primaryAction();
-      else {
-        var map = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-        if (state === 'title' || state === 'over') { startGame(); return; }
-        if (state === 'paused') state = 'playing';
-        queueDir(map[act][0], map[act][1]);
-      }
-    });
-  });
-
-  document.addEventListener('pointerdown', function () { sound.ensure(); });
-  document.addEventListener('touchstart', function () { sound.ensure(); }, { passive: true });
-  document.addEventListener('touchend', function () { sound.ensure(); }, { passive: true });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) sound.ensure(); });
-
-  var touchX = null, touchY = null;
-  canvas.addEventListener('touchstart', function (e) {
-    sound.ensure();
-    touchX = e.touches[0].clientX;
-    touchY = e.touches[0].clientY;
-  }, { passive: true });
-  canvas.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
-  canvas.addEventListener('touchend', function (e) {
-    if (touchX === null) return;
-    var dx = e.changedTouches[0].clientX - touchX;
-    var dy = e.changedTouches[0].clientY - touchY;
-    touchX = touchY = null;
-    if (Math.abs(dx) < 20 && Math.abs(dy) < 20) { primaryAction(); return; }
-    if (state === 'title' || state === 'over') { startGame(); return; }
-    if (state === 'paused') state = 'playing';
-    if (Math.abs(dx) > Math.abs(dy)) queueDir(dx > 0 ? 1 : -1, 0);
-    else queueDir(0, dy > 0 ? 1 : -1);
-  });
-
-  canvas.addEventListener('click', function () {
-    sound.ensure();
-    primaryAction();
-  });
-
-  reset();
-  var last = performance.now();
-  function frame(t) {
-    var dt = Math.min(100, t - last);
-    last = t;
-    update(dt);
-    draw();
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-})();
+});
 </script>
 </body>
 </html>
