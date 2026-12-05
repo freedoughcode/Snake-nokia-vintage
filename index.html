@@ -68,10 +68,10 @@
       <button>1</button><button data-act="up">&#9650;</button><button>3</button>
       <button data-act="left">&#9664;</button><button data-act="ok">OK</button><button data-act="right">&#9654;</button>
       <button>7</button><button data-act="down">&#9660;</button><button>9</button>
-      <button>*</button><button>0</button><button>#</button>
+      <button>*</button><button>0</button><button data-act="sound">#</button>
     </div>
   </div>
-  <div class="hint">PIJLTJES / WASD = BESTUREN &nbsp; ENTER OF SPATIE = START / PAUZE &nbsp; M = GELUID AAN/UIT<br>OP MOBIEL: SWIPE OVER HET SCHERM</div>
+  <div class="hint">PIJLTJES / WASD = BESTUREN &nbsp; ENTER OF SPATIE = START / PAUZE &nbsp; # OF M = GELUID AAN/UIT<br>OP MOBIEL: SWIPE OVER HET SCHERM</div>
 
 <script>
 (function () {
@@ -281,7 +281,7 @@
       text('HOOGSTE SCORE ' + high, W / 2, 96, 9);
       if (Math.floor(blinkT / 400) % 2 === 0) text('DRUK OP ENTER', W / 2, 130, 10);
       text('PIJLTJES OF WASD', W / 2, 160, 7);
-      text('M = GELUID', W / 2, 176, 7);
+      text('# = GELUID', W / 2, 176, 7);
       return;
     }
 
@@ -388,6 +388,7 @@
     btn.addEventListener('click', function () {
       sound.ensure();
       var act = btn.getAttribute('data-act');
+      if (act === 'sound') { sound.toggle(); return; }
       if (act === 'ok') primaryAction();
       else {
         var map = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
