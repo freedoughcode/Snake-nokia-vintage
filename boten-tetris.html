@@ -39,7 +39,7 @@
       <button data-act="drop">&#10551;</button>
       <button data-act="sound">&#128266;</button>
     </div>
-    <div class="hint">&#8592;&#8594; = ZETLEN &nbsp; &#8593; = DRAAIEN &nbsp; &#8595; = ZAKKEN &nbsp; SPATIE = VAL &nbsp; P = PAUZE &nbsp; M = GELUID<br>OP MOBIEL: SWIPE = ZETLEN &nbsp; TIK = DRAAIEN &nbsp; SWIPE OMLAAG = VAL</div>
+    <div class="hint">&#8592;&#8594; = ZEILEN &nbsp; &#8593; = DRAAIEN &nbsp; &#8595; = ZAKKEN &nbsp; SPATIE = VAL &nbsp; P = PAUZE &nbsp; M = GELUID<br>OP MOBIEL: SWIPE = ZEILEN &nbsp; TIK = DRAAIEN &nbsp; SWIPE OMLAAG = VAL</div>
   </div>
 
 <script>
@@ -524,7 +524,7 @@
     text('DE LOODS IS VOL', FX + FW / 2, FY + 116, 8, DIM, 'center');
     text('SCORE ' + score, FX + FW / 2, FY + 160, 10, INK, 'center');
     if (score >= high && score > 0) text('NIEUW RECORD!', FX + FW / 2, FY + 186, 9, '#d9b23f', 'center');
-    if (Math.floor(Date.now() / 400) % 2 === 0) text('ENTER = OPNIEUW', FX + FW / 2, FY + 240, 9, INK, 'center');
+    if (Math.floor(Date.now() / 400) % 2 === 0) text('ENTER = MENU', FX + FW / 2, FY + 240, 9, INK, 'center');
   }
 
   function drawPaused() {
@@ -601,8 +601,9 @@
   })();
 
   function primaryAction() {
-    if (state === 'title' || state === 'over') start();
-    else if (state === 'paused') state = 'playing';
+    if (state === 'over') { location.href = 'index.html'; return; }
+    if (state === 'title') { start(); return; }
+    if (state === 'paused') state = 'playing';
     else if (state === 'playing') state = 'paused';
   }
 
@@ -624,7 +625,8 @@
       sound.ensure();
       var act = btn.getAttribute('data-act');
       if (act === 'sound') { var m = sound.toggle(); if (!m) sound.ui(); return; }
-      if (state === 'title' || state === 'over') { start(); return; }
+      if (state === 'over') { location.href = 'index.html'; return; }
+      if (state === 'title') { start(); return; }
       if (state === 'paused') state = 'playing';
       if (act === 'left') move(-1);
       else if (act === 'right') move(1);
@@ -678,6 +680,7 @@
     else rotate(1);
   });
 
+  start();
   var last = performance.now();
   function frame(t) {
     var dt = Math.min(100, t - last);
