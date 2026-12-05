@@ -362,6 +362,22 @@
     ctx.stroke();
   }
 
+  function drawSign() {
+    var sx = 206, sy = 88, sw = 148, sh = 22;
+    ctx.fillStyle = WOOD;
+    ctx.fillRect(sx, sy, sw, sh);
+    ctx.fillStyle = WOOD_L;
+    ctx.fillRect(sx, sy, sw, 2);
+    ctx.fillStyle = WOOD_D;
+    ctx.fillRect(sx, sy + sh - 2, sw, 2);
+    ctx.fillStyle = '#3a2a1c';
+    ctx.fillRect(sx + 4, sy + 4, 3, 3);
+    ctx.fillRect(sx + sw - 7, sy + 4, 3, 3);
+    ctx.fillRect(sx + 4, sy + sh - 7, 3, 3);
+    ctx.fillRect(sx + sw - 7, sy + sh - 7, 3, 3);
+    text('SCHUURKE', sx + sw / 2, sy + sh / 2 + 1, 10, INK, 'center');
+  }
+
   function drawBeams() {
     ctx.fillStyle = WOOD;
     ctx.fillRect(34, 112, W - 68, 12);
@@ -535,6 +551,7 @@
   function draw() {
     drawFloor();
     drawRoof();
+    drawSign();
     drawBeams();
     drawPillars();
 
