@@ -329,7 +329,7 @@
       var o = ac.createOscillator(), g = ac.createGain();
       o.type = 'square';
       o.frequency.value = freq;
-      g.gain.setValueAtTime(0.04, t);
+      g.gain.setValueAtTime(0.15, t);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(ac.destination);
       o.start(t); o.stop(t + dur + 0.02);
@@ -380,7 +380,8 @@
       if (state === 'playing') state = 'paused';
       else if (state === 'paused') state = 'playing';
     } else if (e.code === 'KeyM') {
-      sound.toggle();
+      var m = sound.toggle();
+      if (!m) sound.eat();
     }
   });
 
@@ -388,7 +389,7 @@
     btn.addEventListener('click', function () {
       sound.ensure();
       var act = btn.getAttribute('data-act');
-      if (act === 'sound') { sound.toggle(); return; }
+      if (act === 'sound') { var m = sound.toggle(); if (!m) sound.eat(); return; }
       if (act === 'ok') primaryAction();
       else {
         var map = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -398,6 +399,9 @@
       }
     });
   });
+
+  document.addEventListener('pointerdown', function () { sound.ensure(); });
+  document.addEventListener('touchstart', function () { sound.ensure(); }, { passive: true });
 
   var touchX = null, touchY = null;
   canvas.addEventListener('touchstart', function (e) {
